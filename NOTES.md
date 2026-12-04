@@ -17,4 +17,6 @@ Possible fixes (not done yet; each needs the overlay turned off on the Pi, then 
 1. Turn off Ethernet flow control on the Pi (NetworkManager `ethtool.pause-rx`/`pause-tx` off on the eth0 connection).
 2. Add a small self-heal: if the state endpoint can't be reached for a few minutes, or the kernel logs transmit timeouts, bounce eth0 (and, failing that, reboot the Pi).
 
+3. Email alert when the display goes quiet (asked for 3 Dec). The Pi can't email while its network is stuck, so do it from the Apps Script backend: the display tags its state polls (for example `?mode=state&from=display`), the backend notes the last-seen time (CacheService or a property written at most once a minute, not every 5 s), and a 10-minute time trigger emails the user once if nothing has been heard for 15 minutes, and again when it's back. Needs a display deploy (so the overlay off/on) and the trigger set up as clubmgr@.
+
 If it happens again before a fix: rebooting the bridge (or unplugging the Pi's Ethernet cable for a few seconds) clears it.
