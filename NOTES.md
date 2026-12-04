@@ -13,7 +13,9 @@ What the Pi's log shows:
 
 Likely cause: a known problem with the Pi 4's Ethernet chip, where its transmit queue jams, often linked to pause frames (flow control) from the device at the other end, here the RE220. The bridge itself may also have had a fault. Either way, the Pi has no way to recover on its own while the link stays up.
 
-4 Dec: fixes 1–3 below written (`pi/netwatch.sh`, `pi/install-netwatch.sh`, `pi/deploy-netwatch.sh`; `checkDisplay`/`setupDisplayAlert` in `apps-script/Code.gs`; `from=display` in `display.js`). Install steps are in the README. Status: being installed.
+4 Dec: fixes 1–3 below written (`pi/netwatch.sh`, `pi/install-netwatch.sh`, `pi/deploy-netwatch.sh`; `checkDisplay`/`setupDisplayAlert` in `apps-script/Code.gs`; `from=display` in `display.js`). Install steps are in the README. Installed 4 Dec, about 7:45 a.m.: backend @17 (`setupDisplayAlert` run, test email arrived), display deployed, watchdog and flow-control dispatcher installed with the overlay off, overlay and read-only boot back on; checked after the reboot (flow control off on link up, timer active, display polling with `from=display`). To watch: `journalctl -t acc-netwatch` for any restarts, and whether the transmit timeouts come back at all with flow control off.
+
+Overlay tip: `raspi-config nonint disable_bootro` fails while the overlay is still on, so turn the overlay off (`disable_overlayfs`), reboot, then make changes; `enable_overlayfs; enable_bootro; reboot` turns both back on.
 
 Possible fixes (each needs the overlay turned off on the Pi, then back on):
 1. Turn off Ethernet flow control on the Pi (NetworkManager `ethtool.pause-rx`/`pause-tx` off on the eth0 connection).
