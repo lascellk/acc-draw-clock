@@ -14,6 +14,12 @@
  *   LOG_SHEET_ID  Spreadsheet ID; every command is appended to its first sheet.
  *   SYNC_KEY      Shared secret for the ACC Bonspiel Manager (its DRAW_CLOCK_KEY), which starts and
  *                 follows bonspiel draws here. Unset = sync refused.
+ *   ALERT_EMAIL   Who is emailed when the rink display stops checking in (default clubmgr@).
+ *   ALERT_AFTER_MIN  Minutes of silence before that email (default 15).
+ *
+ * Display alert: the display tags its polls with from=display. checkDisplay (every 10 min, set up
+ * by running setupDisplayAlert once from the editor) emails once when it goes quiet and again when
+ * it's back.
  */
 
 // Edit this list to change the preset buttons. warningMin is optional per preset.
@@ -41,6 +47,7 @@ const BUZZER_GRACE_MS = 60000; // stays muted through the time-up horn, then tur
 function doGet(e) {
   const params = (e && e.parameter) || {};
   if (params.mode === 'state') {
+    if (params.from === 'display') noteDisplaySeen_();
     return jsonOut_(publicState_(), params.callback);
   }
   if (params.mode === 'config') {
@@ -314,6 +321,67 @@ function jsonOut_(obj, callback) {
   }
   return ContentService.createTextOutput(JSON.stringify(obj))
     .setMimeType(ContentService.MimeType.JSON);
+}
+
+// ---- Display alert ----
+
+const DISPLAY_SEEN_KEY = 'DISPLAY_SEEN';       // ms of the display's last poll (written at most once a minute)
+const DISPLAY_ALERTED_KEY = 'DISPLAY_ALERTED'; // set while a "display is quiet" email is out
+const DEFAULT_ALERT_EMAIL = 'clubmgr@almontecurling.ca';
+const DEFAULT_ALERT_AFTER_MIN = 15;
+
+// The display polls every 5 s; the cache keeps that from becoming a property write each time.
+function noteDisplaySeen_() {
+  try {
+    const cache = CacheService.getScriptCache();
+    if (cache.get('displaySeen')) return;
+    cache.put('displaySeen', '1', 60);
+    PropertiesService.getScriptProperties().setProperty(DISPLAY_SEEN_KEY, String(Date.now()));
+  } catch (err) {
+    console.warn('Could not note the display poll: ' + err);
+  }
+}
+
+function fmtTime_(ms) {
+  return Utilities.formatDate(new Date(ms), 'America/Toronto', 'EEE MMM d, h:mm a');
+}
+
+// Time trigger, every 10 minutes.
+function checkDisplay() {
+  const props = PropertiesService.getScriptProperties();
+  const seen = Number(props.getProperty(DISPLAY_SEEN_KEY));
+  if (!seen) return; // the display hasn't checked in since this was added
+  const afterMin = Number(props.getProperty('ALERT_AFTER_MIN')) || DEFAULT_ALERT_AFTER_MIN;
+  const to = props.getProperty('ALERT_EMAIL') || DEFAULT_ALERT_EMAIL;
+  const quietMin = Math.round((Date.now() - seen) / 60000);
+  const alerted = props.getProperty(DISPLAY_ALERTED_KEY);
+  if (quietMin >= afterMin && !alerted) {
+    MailApp.sendEmail(to, 'ACC Draw Clock: rink display offline',
+      'The draw clock display at the rink last checked in ' + fmtTime_(seen) + ' (' + quietMin + ' minutes ago).\n\n' +
+      'The TV won\'t see draws started from phones until it\'s back. Things to try:\n' +
+      '- Reboot the RE220 Ethernet bridge, or unplug the Pi\'s network cable for a few seconds.\n' +
+      '- Check the Pi has power (it can also be power-cycled).\n\n' +
+      'Another email will follow when it checks in again.');
+    props.setProperty(DISPLAY_ALERTED_KEY, String(seen));
+  } else if (quietMin < afterMin && alerted) {
+    MailApp.sendEmail(to, 'ACC Draw Clock: rink display back online',
+      'The draw clock display is checking in again (last seen ' + fmtTime_(seen) + ').\n' +
+      'It was quiet from ' + fmtTime_(Number(alerted)) + '.');
+    props.deleteProperty(DISPLAY_ALERTED_KEY);
+  }
+}
+
+// Run once from the editor: makes the 10-minute trigger and approves sending email.
+function setupDisplayAlert() {
+  ScriptApp.getProjectTriggers()
+    .filter((t) => t.getHandlerFunction() === 'checkDisplay')
+    .forEach((t) => ScriptApp.deleteTrigger(t));
+  ScriptApp.newTrigger('checkDisplay').timeBased().everyMinutes(10).create();
+  const to = getProp_('ALERT_EMAIL') || DEFAULT_ALERT_EMAIL;
+  MailApp.sendEmail(to, 'ACC Draw Clock: display alert set up',
+    'You\'ll get an email here if the rink display stops checking in for ' +
+    (Number(getProp_('ALERT_AFTER_MIN')) || DEFAULT_ALERT_AFTER_MIN) + ' minutes, and another when it\'s back.');
+  console.log('checkDisplay runs every 10 minutes; test email sent to ' + to);
 }
 
 function log_(cmd, arg) {

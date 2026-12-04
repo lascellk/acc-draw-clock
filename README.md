@@ -133,6 +133,12 @@ sudo nmcli connection add type wifi con-name ACC-Club ifname wlan0 \
 - If the club Wi-Fi has a **login or "accept terms" page**, neither the Pi nor the extender can click through it. You'd need a network without one, or have the device's address put on an allow list.
 - If the network drops mid-draw, the clock keeps counting and shows "Offline" in the corner. It won't see button presses from phones until it reconnects.
 
+**Network watchdog and alert** (added after the 3 Dec 2026 outage, see NOTES.md)
+- `pi/netwatch.sh` runs every minute as root. When the Ethernet port logs "transmit queue timed out" (3+ in 2 minutes) or the internet is unreachable for 5 minutes, it takes eth0 down and up. If the timeouts carry on after 2 restarts, it reboots the Pi (never in the first 30 minutes after boot). Its log: `journalctl -t acc-netwatch`.
+- Ethernet flow control is turned off each time eth0 comes up (a NetworkManager dispatcher script).
+- Install, with the overlay off: `sh pi/deploy-netwatch.sh` from the PC, then on the Pi `sudo sh ~/acc-netwatch/install-netwatch.sh`, then turn the overlay back on and reboot.
+- Email alert: the display tags its polls (`from=display`), and the backend's `checkDisplay` (every 10 minutes) emails `ALERT_EMAIL` (default clubmgr@) after 15 minutes of silence, and again when it's back. Set it up by running `setupDisplayAlert` once in the Apps Script editor as clubmgr@ (it asks for permission to send email and sends a test).
+
 #### 4. Protect against power cuts
 Do this **last**: after any club Wi-Fi has been added (option B) and the Pi has worked at the club. With the overlay on, network and other changes are lost on reboot.
 

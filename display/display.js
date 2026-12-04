@@ -37,7 +37,7 @@
     const t0 = Date.now();
     try {
       const sep = cfg.stateUrl.includes('?') ? '&' : '?';
-      const res = await fetch(cfg.stateUrl + sep + 'mode=state&_=' + t0, { cache: 'no-store' });
+      const res = await fetch(cfg.stateUrl + sep + 'mode=state&from=display&_=' + t0, { cache: 'no-store' });
       const t1 = Date.now();
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const s = await res.json();

@@ -13,7 +13,9 @@ What the Pi's log shows:
 
 Likely cause: a known problem with the Pi 4's Ethernet chip, where its transmit queue jams, often linked to pause frames (flow control) from the device at the other end, here the RE220. The bridge itself may also have had a fault. Either way, the Pi has no way to recover on its own while the link stays up.
 
-Possible fixes (not done yet; each needs the overlay turned off on the Pi, then back on):
+4 Dec: fixes 1–3 below written (`pi/netwatch.sh`, `pi/install-netwatch.sh`, `pi/deploy-netwatch.sh`; `checkDisplay`/`setupDisplayAlert` in `apps-script/Code.gs`; `from=display` in `display.js`). Install steps are in the README. Status: being installed.
+
+Possible fixes (each needs the overlay turned off on the Pi, then back on):
 1. Turn off Ethernet flow control on the Pi (NetworkManager `ethtool.pause-rx`/`pause-tx` off on the eth0 connection).
 2. Add a small self-heal: if the state endpoint can't be reached for a few minutes, or the kernel logs transmit timeouts, bounce eth0 (and, failing that, reboot the Pi).
 
