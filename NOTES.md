@@ -1,0 +1,20 @@
+# Notes
+
+Ongoing issues and follow-ups, newest first. Kept in the repo so they're there on every computer. The repo is public: no addresses, keys or PINs here.
+
+## 2026-12-03: TV clock stopped responding (network on the Pi stuck for 9 hours)
+
+The user found the clock not responding to the control page in the evening; the backend was fine. They rebooted the RE220 Ethernet bridge on leaving (about 10:00 p.m.), and the Pi came straight back.
+
+What the Pi's log shows:
+- From 1:07 p.m. to 10:00 p.m., the Pi's Ethernet port (`bcmgenet`) logged `NETDEV WATCHDOG: transmit queue 4 timed out` about every 5 seconds (about 700 an hour). The link stayed "up" the whole time, so nothing on the Pi restarted it, but almost nothing got out: DNS and Tailscale's relay kept failing.
+- Rebooting the bridge dropped the link and brought it back at 10:00–10:01 p.m. The timeouts stopped at once, and the state endpoint answered normally (HTTP 200) afterwards.
+- The same port flapped a few times on 27 Nov around 6:56 a.m., without the stuck transmit queue.
+
+Likely cause: a known problem with the Pi 4's Ethernet chip, where its transmit queue jams, often linked to pause frames (flow control) from the device at the other end, here the RE220. The bridge itself may also have had a fault. Either way, the Pi has no way to recover on its own while the link stays up.
+
+Possible fixes (not done yet; each needs the overlay turned off on the Pi, then back on):
+1. Turn off Ethernet flow control on the Pi (NetworkManager `ethtool.pause-rx`/`pause-tx` off on the eth0 connection).
+2. Add a small self-heal: if the state endpoint can't be reached for a few minutes, or the kernel logs transmit timeouts, bounce eth0 (and, failing that, reboot the Pi).
+
+If it happens again before a fix: rebooting the bridge (or unplugging the Pi's Ethernet cable for a few seconds) clears it.
