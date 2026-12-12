@@ -2,6 +2,11 @@
 
 Ongoing issues and follow-ups, newest first. Kept in the repo so they're there on every computer. The repo is public: no addresses, keys or PINs here.
 
+## 2026-12-12: Pi follow-ups (overlay space, SSH key)
+
+- **Overlay space:** with the overlay on, everything written (logs included) stays in a RAM layer until a reboot. `df -h /` was 34% on 14 Nov and 45% on 12 Dec (8 days after the 4 Dec reboot). Part of it is probably systemd logging "Dependency failed" for the swap setup about once a minute, since swap can't start with the overlay on. Check it on each Pi visit and act above about 75%. A reboot clears it.
+- **SSH keys:** keys added while the overlay is on are lost at the next reboot; this happened to a second PC's key at the 4 Dec reboot. After the Valley Sweep Stakes, turn the overlay off, add the keys, and turn it back on (see the overlay tip below).
+
 ## 2026-12-03: TV clock stopped responding (network on the Pi stuck for 9 hours)
 
 The user found the clock not responding to the control page in the evening; the backend was fine. They rebooted the RE220 Ethernet bridge on leaving (about 10:00 p.m.), and the Pi came straight back.
