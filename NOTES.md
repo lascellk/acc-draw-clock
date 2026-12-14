@@ -6,6 +6,7 @@ Ongoing issues and follow-ups, newest first. Kept in the repo so they're there o
 
 - **Overlay space:** with the overlay on, everything written (logs included) stays in a RAM layer until a reboot. `df -h /` was 34% on 14 Nov and 45% on 12 Dec (8 days after the 4 Dec reboot). Part of it is probably systemd logging "Dependency failed" for the swap setup about once a minute, since swap can't start with the overlay on. Check it on each Pi visit and act above about 75%. A reboot clears it.
 - **SSH keys:** keys added while the overlay is on are lost at the next reboot; this happened to a second PC's key at the 4 Dec reboot. After the Valley Sweep Stakes, turn the overlay off, add the keys, and turn it back on (see the overlay tip below).
+  - **Done 14 Dec without a reboot:** the permanent root is mounted read-only at `/media/root-ro`. The user ran `sudo mount -o remount,rw /media/root-ro`, then the live `~/.ssh/authorized_keys` (both PCs' keys) was written over `/media/root-ro/home/acc-admin/.ssh/authorized_keys` with a plain `cat >` (no sudo needed, since the folder belongs to acc-admin), checked with `cmp`. Remounting it read-only failed with "mount point is busy", so it stays writable until the next reboot, which mounts it read-only again. Don't use `install` for this: on the overlay it deleted the target and then refused to copy ("replaced while being copied"). The same no-reboot method could work for other small changes to files in the home folder.
 
 ## 2026-12-03: TV clock stopped responding (network on the Pi stuck for 9 hours)
 
