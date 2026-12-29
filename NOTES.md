@@ -7,7 +7,8 @@ Ongoing issues and follow-ups, newest first. Kept in the repo so they're there o
 - `df -h /` was 61% on 29 Dec, 15 days after the 14 Dec reboot (8% then), about 3.5% a day. The RAM layer is also memory, so free memory was low too.
 - Most of it was Chromium's component updates: about 270 MB of revocation lists (32 kept versions) and about 100 MB of text-to-speech files, plus about 130 MB of system update downloads in the apt cache.
 - Fix: `pi/setup.sh` now starts Chromium with `--disable-component-update`. On the Pi it only lasts if the permanent copy of `~/.config/labwc/autostart` is changed (same no-reboot method as the SSH keys below), then a reboot applies it and clears the overlay.
-- Still open: the apt cache (needs sudo to change), and confirming the growth slows after the reboot.
+- Done the same day: the Chromium line was written to the permanent copy, and after the reboot Chromium runs with the flag and the overlay was at 1%.
+- Still open, planned for 2 Jan: about 147 updates are pending, and the panel's updater icon (via PackageKit) plus the apt-daily timers download updates into the overlay. Plan: turn the overlay off and reboot, run `sudo apt update && sudo apt full-upgrade -y && sudo apt clean`, remove `updater` from `widgets_right` in `~/.config/wf-panel-pi/wf-panel-pi.ini`, run `sudo systemctl disable apt-daily.timer apt-daily-upgrade.timer`, then turn the overlay back on, reboot and check the clock. Run sudo commands over Tailscale with `ssh -t`.
 
 ## 2026-12-12: Pi follow-ups (overlay space, SSH key)
 
