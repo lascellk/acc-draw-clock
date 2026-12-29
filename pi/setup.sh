@@ -28,7 +28,7 @@ tmp=$(mktemp)
 sed "/^$BEGIN\$/,/^$END\$/d; /swayidle/d" "$AUTOSTART" > "$tmp"
 cat >> "$tmp" <<EOF
 $BEGIN
-/usr/bin/lwrespawn $BROWSER --kiosk --noerrdialogs --disable-infobars --incognito --no-first-run --password-store=basic --check-for-update-interval=31536000 --autoplay-policy=no-user-gesture-required --allow-file-access-from-files file://$CLOCK_DIR/index.html &
+/usr/bin/lwrespawn $BROWSER --kiosk --noerrdialogs --disable-infobars --incognito --no-first-run --password-store=basic --check-for-update-interval=31536000 --disable-component-update --autoplay-policy=no-user-gesture-required --allow-file-access-from-files file://$CLOCK_DIR/index.html &
 $END
 EOF
 mv "$tmp" "$AUTOSTART"

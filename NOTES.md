@@ -2,6 +2,13 @@
 
 Ongoing issues and follow-ups, newest first. Kept in the repo so they're there on every computer. The repo is public: no addresses, keys or PINs here.
 
+## 2026-12-29: Overlay filling with Chromium update downloads
+
+- `df -h /` was 61% on 29 Dec, 15 days after the 14 Dec reboot (8% then), about 3.5% a day. The RAM layer is also memory, so free memory was low too.
+- Most of it was Chromium's component updates: about 270 MB of revocation lists (32 kept versions) and about 100 MB of text-to-speech files, plus about 130 MB of system update downloads in the apt cache.
+- Fix: `pi/setup.sh` now starts Chromium with `--disable-component-update`. On the Pi it only lasts if the permanent copy of `~/.config/labwc/autostart` is changed (same no-reboot method as the SSH keys below), then a reboot applies it and clears the overlay.
+- Still open: the apt cache (needs sudo to change), and confirming the growth slows after the reboot.
+
 ## 2026-12-12: Pi follow-ups (overlay space, SSH key)
 
 - **Overlay space:** with the overlay on, everything written (logs included) stays in a RAM layer until a reboot. `df -h /` was 34% on 14 Nov and 45% on 12 Dec (8 days after the 4 Dec reboot). Part of it is probably systemd logging "Dependency failed" for the swap setup about once a minute, since swap can't start with the overlay on. Check it on each Pi visit and act above about 75%. A reboot clears it.
